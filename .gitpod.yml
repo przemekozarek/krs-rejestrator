@@ -1,0 +1,16 @@
+image: gitpod/workspace-node
+
+tasks:
+  - name: KRS Rejestrator
+    init: npm install
+    command: npm run dev -- --host 0.0.0.0
+
+ports:
+  - port: 5173
+    name: Frontend (Vite dev + proxy API)
+    onOpen: open-preview
+    visibility: public
+  - port: 3001
+    name: Serwer produkcyjny (npm run preview)
+    onOpen: ignore
+    visibility: public

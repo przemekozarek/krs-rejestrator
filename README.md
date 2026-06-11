@@ -1,5 +1,7 @@
 # Rejestrator — przeglądarka odpisów KRS
 
+[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/#https://github.com/przemekozarek/krs-rejestrator)
+
 Lekki klon [rejestr.io](https://rejestr.io): wyszukujesz podmiot po numerze KRS i dostajesz
 czytelny widok odpisu aktualnego — dane podmiotu, organy, wspólników, **graf powiązań** (SVG)
 oraz kody PKD. Dane pobierane na żywo z otwartego API odpisów KRS Ministerstwa Sprawiedliwości
@@ -15,7 +17,15 @@ serwer (zapytania serwer→serwer nie podlegają CORS):
 przeglądarka ──/api/krs/0000…──► Vite dev proxy (dev) / server.js (prod) ──► api-krs.ms.gov.pl
 ```
 
-## Uruchomienie
+## Uruchomienie w Gitpod (bez instalowania czegokolwiek lokalnie)
+
+Kliknij badge **Open in Gitpod** powyżej (lub wejdź na
+`https://gitpod.io/#https://github.com/przemekozarek/krs-rejestrator`).
+Gitpod sam zrobi `npm install`, odpali serwer deweloperski i otworzy podgląd aplikacji —
+żywe dane z API KRS działają, bo proxy biegnie po stronie workspace'u. Przydatne zwłaszcza,
+gdy lokalna maszyna (np. firmowa) blokuje dostęp do registry npm.
+
+## Uruchomienie lokalne
 
 Wymagany Node.js ≥ 18.
 
