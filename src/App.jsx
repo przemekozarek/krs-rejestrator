@@ -73,6 +73,14 @@ const DEMO = {
           },
         },
       },
+      // Sprawozdania finansowe (RDF, JPK_SF) — dane demonstracyjne
+      sprawozdania: [
+        { rok: 2020, przychody: 4_120_000, koszty: 3_540_000, zyskNetto:   468_000, sumaAktywow: 3_980_000, kapitalWlasny: 1_240_000, zatrudnienie: 22 },
+        { rok: 2021, przychody: 5_840_000, koszty: 4_810_000, zyskNetto:   834_000, sumaAktywow: 4_910_000, kapitalWlasny: 1_870_000, zatrudnienie: 31 },
+        { rok: 2022, przychody: 7_210_000, koszty: 6_120_000, zyskNetto:   883_000, sumaAktywow: 6_240_000, kapitalWlasny: 2_540_000, zatrudnienie: 38 },
+        { rok: 2023, przychody: 8_960_000, koszty: 7_980_000, zyskNetto:   793_000, sumaAktywow: 7_510_000, kapitalWlasny: 3_120_000, zatrudnienie: 44 },
+        { rok: 2024, przychody:10_240_000, koszty: 8_650_000, zyskNetto: 1_288_000, sumaAktywow: 8_690_000, kapitalWlasny: 4_180_000, zatrudnienie: 47 },
+      ],
     },
   },
   "0000654321": {
@@ -128,6 +136,13 @@ const DEMO = {
           },
         },
       },
+      sprawozdania: [
+        { rok: 2020, przychody: 38_400_000, koszty: 39_100_000, zyskNetto: -710_000, sumaAktywow: 42_500_000, kapitalWlasny: 11_200_000, zatrudnienie: 184 },
+        { rok: 2021, przychody: 51_600_000, koszty: 47_800_000, zyskNetto: 3_080_000, sumaAktywow: 48_900_000, kapitalWlasny: 14_100_000, zatrudnienie: 211 },
+        { rok: 2022, przychody: 67_300_000, koszty: 60_900_000, zyskNetto: 5_180_000, sumaAktywow: 58_400_000, kapitalWlasny: 18_700_000, zatrudnienie: 246 },
+        { rok: 2023, przychody: 61_800_000, koszty: 57_400_000, zyskNetto: 3_560_000, sumaAktywow: 62_100_000, kapitalWlasny: 21_400_000, zatrudnienie: 238 },
+        { rok: 2024, przychody: 72_400_000, koszty: 65_200_000, zyskNetto: 5_830_000, sumaAktywow: 71_600_000, kapitalWlasny: 26_100_000, zatrudnienie: 261 },
+      ],
     },
   },
 };
@@ -203,6 +218,7 @@ function parseOdpis(json) {
     sposobReprezentacji: txt(rep.sposobReprezentacji),
     people: [...board, ...prok, ...nadzor, ...wspolnicy],
     board, prok, nadzor, wspolnicy, pkdMain, pkdRest,
+    sprawozdania: Array.isArray(json?.sprawozdania) ? json.sprawozdania : [],
   };
 }
 
@@ -284,6 +300,19 @@ const CSS = `
 .kr-foot{margin-top:22px;font-size:12.5px;color:var(--muted);max-width:720px}
 .kr-empty{padding:60px 28px;text-align:center;color:var(--muted)}
 .kr-empty h2{font-family:'Archivo';font-weight:800;color:var(--ink);font-size:24px;margin:0 0 8px}
+.kr-fin{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px;font-family:'IBM Plex Sans'}
+.kr-fin th,.kr-fin td{text-align:right;padding:9px 12px;border-bottom:1px dashed var(--rule);white-space:nowrap}
+.kr-fin th{font-family:'IBM Plex Mono';font-size:10.5px;letter-spacing:.1em;color:var(--muted);
+  font-weight:500;border-bottom:1px solid var(--ink);text-transform:uppercase}
+.kr-fin th:first-child,.kr-fin td:first-child{text-align:left}
+.kr-fin tbody tr:hover{background:var(--bg)}
+.kr-fin td.neg{color:var(--stamp);font-weight:600}
+.kr-fin .yoy{display:inline-block;margin-left:7px;font-family:'IBM Plex Mono';font-size:10.5px;
+  color:var(--teal);padding:1px 5px;background:#E6F1F0;border-radius:2px}
+.kr-fin .yoy[data-neg="true"]{color:var(--stamp);background:#FDF1F2}
+.kr-anon{background:#FDF8EA;border:1px solid #E8D8A0;color:#6B5310;padding:10px 14px;
+  font-size:13px;margin-top:14px;display:flex;gap:10px;align-items:flex-start}
+.kr-anon b{font-weight:700}
 @media (max-width:640px){
   .kr-name{max-width:100%}
   .kr-stamp{position:static;display:inline-block;margin-top:14px;transform:rotate(-4deg)}
@@ -392,11 +421,24 @@ function Przeglad({ d }) {
   );
 }
 
-function Powiazania({ d }) {
+function Powiazania({ d, source }) {
   const used = [...new Set(d.people.map((p) => p.kind))];
   return (
     <div>
-      <div className="kr-legend">
+      {source === "live" && (
+        <div className="kr-anon">
+          <span>⚠</span>
+          <div>
+            <b>Imiona i nazwiska osób fizycznych są zamaskowane gwiazdkami.</b> To nie efekt
+            działania tej aplikacji — Otwarte API KRS Ministerstwa Sprawiedliwości anonimizuje
+            dane osobowe. Pełne dane widać na <a href={`https://wyszukiwarka-krs.ms.gov.pl/`}
+            target="_blank" rel="noopener noreferrer"
+            style={{ color: "inherit", textDecoration: "underline" }}>wyszukiwarce KRS</a>;
+            nieanonimizowany dostęp przez API (Full API) wymaga decyzji ministra sprawiedliwości.
+          </div>
+        </div>
+      )}
+      <div className="kr-legend" style={{ marginTop: source === "live" ? 14 : 0 }}>
         {used.map((k) => (
           <span key={k}><span className="kr-dot" style={{ background: KIND[k].color }} />{KIND[k].label}</span>
         ))}
@@ -417,6 +459,170 @@ function Dzialalnosc({ d }) {
         <div className="kr-pkd" key={"r" + i}><code>{p.kod}</code><span>{p.opis}</span></div>
       ))}
       {!d.pkdMain.length && !d.pkdRest.length && <p style={{ color: "var(--muted)" }}>Brak danych o PKD w odpisie.</p>}
+    </div>
+  );
+}
+
+/* --------------------------- FINANSE ------------------------- */
+const fmtPLN = (v) => {
+  if (v == null || isNaN(v)) return "—";
+  const abs = Math.abs(v);
+  const s = abs >= 1_000_000
+    ? (abs / 1_000_000).toFixed(abs >= 10_000_000 ? 1 : 2).replace(".", ",") + " mln"
+    : abs >= 1_000
+    ? Math.round(abs / 1_000).toLocaleString("pl-PL") + " tys."
+    : abs.toLocaleString("pl-PL");
+  return (v < 0 ? "−" : "") + s + " zł";
+};
+
+function FinChart({ rows }) {
+  // Grouped bars: przychody (granat) + zysk netto (czerwony stempel), 5 lat
+  const W = 700, H = 280, padL = 56, padR = 16, padT = 22, padB = 38;
+  const innerW = W - padL - padR, innerH = H - padT - padB;
+  const maxRev = Math.max(...rows.map((r) => r.przychody));
+  const minP = Math.min(0, ...rows.map((r) => r.zyskNetto));
+  const maxP = Math.max(...rows.map((r) => r.zyskNetto));
+  const top = Math.max(maxRev, maxP);
+  const bot = Math.min(0, minP);
+  const range = top - bot || 1;
+  const y = (v) => padT + (innerH * (top - v)) / range;
+  const bw = (innerW / rows.length) * 0.32;
+  const slot = innerW / rows.length;
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => bot + range * f);
+
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img"
+      aria-label="Wykres przychodów i zysku netto rok do roku"
+      style={{ display: "block", background: "var(--bg)", border: "1px solid var(--rule)" }}>
+      {ticks.map((t, i) => (
+        <g key={i}>
+          <line x1={padL} y1={y(t)} x2={W - padR} y2={y(t)}
+            stroke="var(--rule)" strokeDasharray={t === 0 ? "none" : "2 4"} strokeWidth={t === 0 ? 1.2 : 1} />
+          <text x={padL - 8} y={y(t) + 3.5} textAnchor="end"
+            fontFamily="IBM Plex Mono" fontSize="10" fill="var(--muted)">
+            {fmtPLN(t).replace(" zł", "")}
+          </text>
+        </g>
+      ))}
+      {rows.map((r, i) => {
+        const cx = padL + slot * i + slot / 2;
+        const yR = y(Math.max(0, r.przychody)), hR = Math.abs(y(r.przychody) - y(0));
+        const yP = y(Math.max(0, r.zyskNetto)), hP = Math.abs(y(r.zyskNetto) - y(0));
+        return (
+          <g key={r.rok}>
+            <rect x={cx - bw - 2} y={yR} width={bw} height={hR} fill="var(--ink)" />
+            <rect x={cx + 2} y={yP} width={bw} height={hP}
+              fill={r.zyskNetto < 0 ? "var(--stamp)" : "var(--teal)"} />
+            <text x={cx} y={H - padB + 18} textAnchor="middle"
+              fontFamily="Archivo" fontWeight="700" fontSize="12" fill="var(--ink)">{r.rok}</text>
+            <text x={cx - bw / 2 - 2} y={yR - 5} textAnchor="middle"
+              fontFamily="IBM Plex Mono" fontSize="9.5" fill="var(--muted)">
+              {fmtPLN(r.przychody).replace(" zł", "")}
+            </text>
+          </g>
+        );
+      })}
+      <g transform={`translate(${padL}, ${H - 8})`}>
+        <rect x="0" y="-9" width="10" height="10" fill="var(--ink)" />
+        <text x="14" y="0" fontFamily="IBM Plex Sans" fontSize="11" fill="var(--ink)">Przychody</text>
+        <rect x="86" y="-9" width="10" height="10" fill="var(--teal)" />
+        <text x="100" y="0" fontFamily="IBM Plex Sans" fontSize="11" fill="var(--ink)">Zysk netto</text>
+      </g>
+    </svg>
+  );
+}
+
+function Finanse({ d, source }) {
+  const rows = d.sprawozdania || [];
+  const rdfUrl = `https://ekrs.ms.gov.pl/rdf/pd/search_df`;
+
+  if (!rows.length) {
+    return (
+      <div>
+        <div className="kr-dzial"><i>RDF</i>REPOZYTORIUM DOKUMENTÓW FINANSOWYCH</div>
+        <p style={{ color: "var(--muted)", marginTop: 8 }}>
+          Sprawozdania finansowe nie są publikowane w odpisie KRS — leżą w osobnym Repozytorium
+          Dokumentów Finansowych Ministerstwa Sprawiedliwości. RDF nie udostępnia otwartego API
+          JSON, więc pobranie roczników wymaga ręcznego wyszukania (lub osobnego scrapera).
+        </p>
+        <p style={{ marginTop: 14 }}>
+          <a href={rdfUrl} target="_blank" rel="noopener noreferrer"
+            style={{ color: "var(--ink)", fontWeight: 600,
+              textDecoration: "underline", textDecorationColor: "var(--stamp)",
+              textUnderlineOffset: 3 }}>
+            Otwórz wyszukiwarkę RDF dla KRS {d.krs} →
+          </a>
+        </p>
+        <p style={{ color: "var(--muted)", fontSize: 13, marginTop: 14 }}>
+          Wskazówka: wpisz numer KRS w wyszukiwarce RDF, by zobaczyć listę złożonych
+          sprawozdań (PDF dla lat ≤ 2017, JPK_SF XML od 2018).
+        </p>
+      </div>
+    );
+  }
+
+  const yoy = (key, i) => {
+    if (i === 0) return null;
+    const a = rows[i - 1][key], b = rows[i][key];
+    if (!a) return null;
+    return ((b - a) / Math.abs(a)) * 100;
+  };
+  const pct = (v) => v == null ? "" : (v >= 0 ? "+" : "") + v.toFixed(1).replace(".", ",") + "%";
+
+  return (
+    <div>
+      {source === "demo" && (
+        <div className="kr-repr" style={{ marginTop: 0, marginBottom: 16 }}>
+          <b>Dane demonstracyjne.</b> Realny zestaw sprawozdań pobierzesz z RDF — link niżej.
+        </div>
+      )}
+      <FinChart rows={rows} />
+      <div className="kr-dzial" style={{ marginTop: 22 }}><i>RDF</i>WYNIKI ROK DO ROKU</div>
+      <div style={{ overflowX: "auto" }}>
+        <table className="kr-fin">
+          <thead>
+            <tr>
+              <th>Rok</th>
+              <th>Przychody</th>
+              <th>Koszty</th>
+              <th>Zysk netto</th>
+              <th>Marża</th>
+              <th>Suma aktywów</th>
+              <th>Kapitał własny</th>
+              <th>Zatrudnienie</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => {
+              const marza = (r.zyskNetto / r.przychody) * 100;
+              const dRev = yoy("przychody", i);
+              return (
+                <tr key={r.rok}>
+                  <td><b>{r.rok}</b></td>
+                  <td>
+                    {fmtPLN(r.przychody)}
+                    {dRev != null && <span className="yoy" data-neg={dRev < 0}>{pct(dRev)}</span>}
+                  </td>
+                  <td>{fmtPLN(r.koszty)}</td>
+                  <td className={r.zyskNetto < 0 ? "neg" : ""}>{fmtPLN(r.zyskNetto)}</td>
+                  <td>{marza.toFixed(1).replace(".", ",")}%</td>
+                  <td>{fmtPLN(r.sumaAktywow)}</td>
+                  <td>{fmtPLN(r.kapitalWlasny)}</td>
+                  <td>{r.zatrudnienie ?? "—"}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p style={{ marginTop: 18 }}>
+        <a href={rdfUrl} target="_blank" rel="noopener noreferrer"
+          style={{ color: "var(--ink)", fontWeight: 600,
+            textDecoration: "underline", textDecorationColor: "var(--stamp)",
+            textUnderlineOffset: 3 }}>
+          Zobacz oryginalne sprawozdania w RDF →
+        </a>
+      </p>
     </div>
   );
 }
@@ -468,6 +674,7 @@ export default function App() {
   const TABS = [
     ["przeglad", "Przegląd"],
     ["powiazania", "Powiązania"],
+    ["finanse", "Finanse"],
     ["dzialalnosc", "Działalność"],
     ["odpis", "Odpis (JSON)"],
   ];
@@ -535,7 +742,8 @@ export default function App() {
             </div>
             <div className="kr-body">
               {tab === "przeglad" && <Przeglad d={data} />}
-              {tab === "powiazania" && <Powiazania d={data} />}
+              {tab === "powiazania" && <Powiazania d={data} source={source} />}
+              {tab === "finanse" && <Finanse d={data} source={source} />}
               {tab === "dzialalnosc" && <Dzialalnosc d={data} />}
               {tab === "odpis" && <pre className="kr-raw">{JSON.stringify(raw, null, 2)}</pre>}
             </div>

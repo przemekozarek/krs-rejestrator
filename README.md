@@ -4,9 +4,27 @@
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/przemekozarek/krs-rejestrator)
 
 Lekki klon [rejestr.io](https://rejestr.io): wyszukujesz podmiot po numerze KRS i dostajesz
-czytelny widok odpisu aktualnego — dane podmiotu, organy, wspólników, **graf powiązań** (SVG)
-oraz kody PKD. Dane pobierane na żywo z otwartego API odpisów KRS Ministerstwa Sprawiedliwości
-(`api-krs.ms.gov.pl`).
+czytelny widok odpisu aktualnego — dane podmiotu, organy, wspólników, **graf powiązań** (SVG),
+**wyniki finansowe rok do roku** oraz kody PKD. Dane pobierane na żywo z otwartego API odpisów
+KRS Ministerstwa Sprawiedliwości (`api-krs.ms.gov.pl`).
+
+## Skąd te gwiazdki w nazwiskach
+
+Otwarte API KRS zwraca dane **zanonimizowane** — imiona, nazwiska i PESEL osób fizycznych są
+maskowane (zgodnie z interpretacją RODO przez MS). Na webowej wyszukiwarce KRS
+(`wyszukiwarka-krs.ms.gov.pl`) te same dane widać w pełnej formie. Nieanonimizowany dostęp
+programistyczny (Full API) wymaga decyzji ministra sprawiedliwości i przysługuje tylko
+podmiotom wskazanym w ustawie. To nie da się obejść kodem.
+
+## Sprawozdania finansowe
+
+Wyniki finansowe spółek nie znajdują się w odpisie KRS — są publikowane w osobnym
+**Repozytorium Dokumentów Finansowych** (RDF) jako PDF-y (rocznik ≤ 2017) lub strukturalny
+XML w formacie JPK_SF (od 2018). RDF nie udostępnia otwartego API JSON. W zakładce *Finanse*
+aplikacja:
+
+- dla rekordów demo pokazuje pełną tabelę i wykres przychodów/zysku 5 lat wstecz,
+- dla podmiotów na żywo prowadzi do oficjalnej wyszukiwarki RDF dla danego numeru KRS.
 
 ## Jak to obchodzi CORS
 
